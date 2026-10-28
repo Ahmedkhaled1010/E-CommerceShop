@@ -12,6 +12,9 @@ builder.Services.AddDbContext<DiscountContext>(options =>
 builder.Services.AddGrpcReflection();
 var app = builder.Build();
 
+
+
+app.UseMigration();
 // Configure the HTTP request pipeline.
 app.MapGrpcService<DiscountService>();
 app.MapGrpcReflectionService();
