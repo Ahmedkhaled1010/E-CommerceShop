@@ -1,11 +1,14 @@
 
 using BuildingBlocks.Exceptions.Handler;
+using Discout.Grpc;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+//Application Services
 var assembly = typeof(Program).Assembly;
 builder.Services.AddCarter();
 builder.Services.AddMediatR(cfg =>
@@ -14,6 +17,8 @@ builder.Services.AddMediatR(cfg =>
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
     cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
 });
+
+//Date Services
 builder.Services.AddMarten(options =>
 {
     options.Connection(builder.Configuration.GetConnectionString("BasketDb")!);
@@ -30,6 +35,12 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.Configuration = builder.Configuration.GetConnectionString("Redis")!;
 });
 
+//Grpc Services
+builder.Services.AddGrpcClient<DiscountProtoService.DiscountProtoServiceClient>(options =>
+{
+    options.Address = new Uri(builder.Configuration["GrpcSettings:DiscountUrl"]!);
+});
+
 // Add caching decorator for IBasketRepository 
 /* The code below adds a caching decorator for the `IBasketRepository` interface. 
  * It uses the `CachedBasketRepository` class to wrap the original `BasketRepository` implementation, adding caching functionality using `IDistributedCache`.
@@ -40,6 +51,8 @@ builder.Services.AddStackExchangeRedisCache(options =>
 //    return new CachedBasketRepository(basketRepository, provider.GetRequiredService<IDistributedCache>());
 //});
 // Add exception handler
+
+//Cross-Cutting  Services
 builder.Services.AddExceptionHandler<CustomExceptionHandler>();
 
 // Add health checks 
