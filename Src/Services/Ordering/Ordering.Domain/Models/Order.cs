@@ -11,7 +11,7 @@ namespace Ordering.Domain.Models
         public Address ShippingAddress { get; private set; } = default!;
         public Address BillingAddress { get; private set; } = default!;
         public Payment Payment { get; private set; } = default!;
-        public OrderStatus OrderStatus { get; private set; } = OrderStatus.Pending;
+        public OrderStatus Status { get; private set; } = OrderStatus.Pending;
 
         public decimal TotalPrice
         {
@@ -29,7 +29,7 @@ namespace Ordering.Domain.Models
                 ShippingAddress = shippingAddress,
                 BillingAddress = billingAddress,
                 Payment = payment,
-                OrderStatus = OrderStatus.Pending
+                Status = OrderStatus.Pending
             };
             order.AddDomainEvent(new OrderCreatedEvent(order));
             return order;
@@ -41,7 +41,7 @@ namespace Ordering.Domain.Models
             ShippingAddress = shippingAddress;
             BillingAddress = billingAddress;
             Payment = payment;
-            OrderStatus = status;
+            Status = status;
             AddDomainEvent(new OrderUpdatedEvent(this));
         }
 
